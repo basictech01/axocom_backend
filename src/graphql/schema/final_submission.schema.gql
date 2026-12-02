@@ -1,0 +1,160 @@
+enum FinalSubmissionStatus {
+  draft
+  submitted
+}
+
+enum FinalReviewStatus {
+  unreviewed
+  reviewed
+  needs_clarification
+}
+
+enum FinalEvidenceStatus {
+  unreviewed
+  supported
+  partially_supported
+  unsupported
+}
+
+"A team's final 90-day report as seen by its team leader. Never includes private admin notes."
+type TeamFinalSubmission {
+  id: ID!
+  status: FinalSubmissionStatus!
+  "Send back as expectedVersion on the next save so concurrent edits are detected."
+  version: Int!
+  report: JSON!
+  submittedAt: DateTime
+  reviewStatus: FinalReviewStatus!
+  clarificationMessage: String
+  updatedAt: DateTime!
+}
+
+type FinalSubmissionListItem {
+  solutionId: ID!
+  teamLeadName: String!
+  email: String!
+  phone: String!
+  problemCode: String!
+  solutionTitle: String!
+  solutionStatus: ReviewStatus!
+  teamSize: Int!
+  finalSubmissionId: ID
+  "not_started, draft or submitted"
+  submissionStatus: String!
+  stage: String
+  deploymentStatus: String
+  revenueStatus: String
+  reviewStatus: FinalReviewStatus
+  evidenceStatus: FinalEvidenceStatus
+  submittedAt: DateTime
+  updatedAt: DateTime
+}
+
+type FinalSubmissionConnection {
+  data: [FinalSubmissionListItem!]!
+  pagination: Pagination!
+}
+
+type FinalSubmissionTeamMember {
+  id: ID!
+  fullName: String!
+  email: String!
+  phone: String!
+  isLead: Boolean!
+}
+
+type AdminFinalSubmission {
+  solutionId: ID!
+  problemCode: String!
+  solutionTitle: String!
+  solutionStatus: ReviewStatus!
+  team: [FinalSubmissionTeamMember!]!
+  finalSubmissionId: ID
+  submissionStatus: String!
+  "Submitted report; drafts are not shown to admins."
+  report: JSON
+  submittedAt: DateTime
+  draftUpdatedAt: DateTime
+  reviewStatus: FinalReviewStatus
+  evidenceStatus: FinalEvidenceStatus
+  adminNote: String
+  clarificationMessage: String
+  reviewedAt: DateTime
+  reviewedByAdminId: Int
+}
+
+type FinalLabelCount {
+  key: String!
+  count: Int!
+}
+
+type FinalCurrencyTotal {
+  currency: String!
+  "Exact decimal amount received."
+  amount: String!
+  projects: Int!
+}
+
+type FinalReachTotal {
+  "Sum of team-reported figures; people may be counted by more than one team."
+  total: Float!
+  projects: Int!
+}
+
+type FinalSubmissionSummary {
+  eligibleTeams: Int!
+  notStartedTeams: Int!
+  draftTeams: Int!
+  submittedTeams: Int!
+  unreviewedSubmissions: Int!
+  needsClarification: Int!
+  registeredParticipants: Int!
+  activeContributors: Int!
+  byStage: [FinalLabelCount!]!
+  byDeploymentStatus: [FinalLabelCount!]!
+  projectsDeployedInField: Int!
+  deploymentSites: Int!
+  revenueGeneratingProjects: Int!
+  revenueByCurrency: [FinalCurrencyTotal!]!
+  directBeneficiaries: FinalReachTotal!
+  uniqueUsers: FinalReachTotal!
+  activeUsers: FinalReachTotal!
+  organisationsServed: FinalReachTotal!
+  stakeholderEngagements: Int!
+  distinctOrganisationsEngaged: Int!
+  adoptionCommitments: Int!
+  measuredOutcomes: Int!
+  estimatedOutcomes: Int!
+}
+
+input ReviewFinalSubmissionInput {
+  reviewStatus: FinalReviewStatus!
+  evidenceStatus: FinalEvidenceStatus!
+  "Private to admins."
+  adminNote: String
+  "Visible to the team leader. Required when reviewStatus is needs_clarification."
+  clarificationMessage: String
+}
+
+extend type Query {
+  teamFinalSubmission(accessToken: String!): TeamFinalSubmission
+  adminFinalSubmissions(
+    submissionStatus: String
+    reviewStatus: FinalReviewStatus
+    problemCode: String
+    stage: String
+    deploymentStatus: String
+    revenueStatus: String
+    search: String
+    page: Int = 1
+    limit: Int = 20
+  ): FinalSubmissionConnection!
+  adminFinalSubmission(solutionId: ID!): AdminFinalSubmission
+  adminFinalSubmissionSummary: FinalSubmissionSummary!
+}
+
+extend type Mutation {
+  saveTeamFinalSubmissionDraft(accessToken: String!, report: JSON!, expectedVersion: Int): TeamFinalSubmission!
+  submitTeamFinalSubmission(accessToken: String!, report: JSON!, expectedVersion: Int): TeamFinalSubmission!
+  reviewFinalSubmission(solutionId: ID!, input: ReviewFinalSubmissionInput!): Boolean!
+}

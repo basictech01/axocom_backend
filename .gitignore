@@ -45,3 +45,4 @@ coverage/
 # Payment gateway key exports - never commit these
 rzp-key*.csv
 *key*.csv
+axocom_db_data

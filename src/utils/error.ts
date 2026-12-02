@@ -106,6 +106,19 @@ export const ERRORS = {
     INVALID_REVIEW_STATUS: new RequestError("Invalid review status", 60005, 400),
     TEAM_LIMIT_REACHED: new RequestError("A team can have at most three members in addition to the team lead", 60006, 409),
     TEAM_MEMBER_EXISTS: new RequestError("This email or phone is already registered for the hackathon", 60007, 409),
+    FINAL_SUBMISSION_NOT_ELIGIBLE: new RequestError("This team is not eligible to file a final submission", 60008, 403),
+    FINAL_SUBMISSION_LOCKED: new RequestError(
+        "Your final submission has already been submitted. It cannot be edited or submitted again.",
+        60009,
+        409
+    ),
+    FINAL_SUBMISSION_VERSION_CONFLICT: new RequestError(
+        "This report was changed elsewhere (for example in another tab). Reload to see the latest version.",
+        60010,
+        409
+    ),
+    FINAL_SUBMISSION_NOT_SUBMITTED: new RequestError("This team has not submitted its final report yet", 60012, 409),
+    INVALID_FINAL_SUBMISSION_REVIEW: new RequestError("Invalid final submission review", 60013, 400),
 
     // Summit registration errors (7xxxx)
     DELEGATE_PASS_NOT_FOUND: new RequestError("Delegate pass registration not found", 70001, 404),
@@ -152,6 +165,11 @@ export const ERRORS = {
         404
     ),
 };
+
+/** Lists every problem in a final report so the team can fix them in one pass. */
+export function invalidFinalReportError(heading: string, problems: string[]): RequestError {
+    return new RequestError(`${heading}\n- ${problems.join("\n- ")}`, 60014, 400);
+}
 
 export function isDuplicateKeyError(error: unknown): boolean {
     if (typeof error !== "object" || error === null) return false;
