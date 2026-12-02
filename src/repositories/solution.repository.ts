@@ -176,6 +176,19 @@ class SolutionRepository {
         }
     }
 
+    async listTeamMembers(solutionId: string): Promise<Result<SolutionTeamMemberRow[], RequestError>> {
+        try {
+            const [members] = await db.execute<SolutionTeamMemberRow[]>(
+                `SELECT * FROM ${SOLUTION_TEAM_MEMBERS_TABLE} WHERE solution_id = ? ORDER BY created_at ASC`,
+                [solutionId]
+            );
+            return ok(members);
+        } catch (error) {
+            logger.error("Error listing solution team members:", error);
+            return err(ERRORS.DATABASE_ERROR);
+        }
+    }
+
     async updateByTeamLeader(
         email: string,
         phone: string,
